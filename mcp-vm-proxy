@@ -1,0 +1,40 @@
+#!/bin/bash
+# MCP VM Proxy - forwards MCP server requests to a VM over SSH
+#
+# This script acts as a stdio-based proxy that Claude Code (or any MCP client)
+# can invoke. It forwards all stdio communication over SSH to a VM where the
+# actual MCP server runs in isolation.
+#
+# Usage: mcp-vm-proxy <server-name> [args...]
+#   server-name: name of the MCP server to run (e.g., "playwright", "filesystem")
+#   args: additional arguments passed to the MCP server
+
+set -euo pipefail
+
+if [ $# -lt 1 ]; then
+  echo "Usage: $0 <server-name> [args...]" >&2
+  exit 1
+fi
+
+SERVER_NAME="$1"
+shift
+
+# SSH connection details
+# Customize these for your VM setup
+VM_HOST="${MCP_VM_HOST:-192.168.122.111}"
+VM_USER="${MCP_VM_USER:-steve-zelaznik}"
+VM_RUNNER="${MCP_VM_RUNNER:-/opt/mcp-runner/run}"
+
+# Forward stdio over SSH to VM
+# -T: disable PTY allocation (we want raw stdio for MCP protocol)
+# -o BatchMode=yes: fail if interactive auth needed (ensures non-interactive)
+# -o StrictHostKeyChecking=accept-new: trust on first use, then verify
+# -o ServerAliveInterval=60: keep connection alive
+# -o ServerAliveCountMax=3: disconnect if no response after 3 tries
+exec ssh -T \
+  -o BatchMode=yes \
+  -o StrictHostKeyChecking=accept-new \
+  -o ServerAliveInterval=60 \
+  -o ServerAliveCountMax=3 \
+  "${VM_USER}@${VM_HOST}" \
+  "$VM_RUNNER" "$SERVER_NAME" "$@"

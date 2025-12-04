@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "mcp-vm-proxy",
+      "args": ["playwright"],
+      "description": "Browser automation via Playwright (runs in isolated VM)"
+    },
+    "filesystem": {
+      "command": "mcp-vm-proxy",
+      "args": ["filesystem", "/home/ubuntu/workspace"],
+      "description": "Filesystem access to VM workspace directory"
+    },
+    "github": {
+      "command": "mcp-vm-proxy",
+      "args": ["github"],
+      "description": "GitHub integration (runs in isolated VM)"
+    }
+  }
+}
